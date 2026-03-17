@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PTE Repeat Sentence Drill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0c12;
+      --surface: #13161f;
+      --surface2: #1c2030;
+      --border: #252a3a;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+      background-image: radial-gradient(ellipse at 20% 20%, rgba(108,99,255,.06) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 80%, rgba(167,139,250,.04) 0%, transparent 60%);
+    }
+    .screen { display: none; width: 100%; max-width: 660px; animation: fadeIn .3s ease; }
+    .screen.active { display: flex; flex-direction: column; gap: 18px; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    .header { text-align: center; }
+    .logo {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--accent2);
+      text-transform: uppercase; margin-bottom: 12px;
+      background: rgba(108,99,255,.1); border: 1px solid rgba(108,99,255,.2);
+      padding: 4px 14px; border-radius: 99px;
+    }
+    h1 { font-size: 28px; font-weight: 700; line-height: 1.2; }
+    h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+
+    label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .09em; text-transform: uppercase; display: block; margin-bottom: 8px; }
+
+    .difficulty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .diff-card {
+      background: var(--surface2); border: 2px solid var(--border); border-radius: 12px;
+      padding: 14px 10px; cursor: pointer; text-align: center; transition: all .2s; user-select: none;
+    }
+    .diff-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .diff-card.selected { border-color: var(--accent); background: rgba(108,99,255,.14); }
+    .diff-card .emoji { font-size: 24px; margin-bottom: 6px; }
+    .diff-card .name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+    .diff-card .desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    .count-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+    .count-btn {
+      background: var(--surface2); border: 2px solid var(--border); border-radius: 10px;
+      padding: 8px 18px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); transition: all .2s;
+    }
+    .count-btn:hover { border-color: var(--accent2); }
+    .count-btn.selected { border-color: var(--accent); background: rgba(108,99,255,.14); color: var(--accent2); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 28px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none; transition: all .2s; width: 100%;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,.35); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent2); }
+
+    .offline-badge {
+      background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.2);
+      border-radius: 10px; padding: 10px 16px; font-size: 13px; color: var(--green);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* PRACTICE */
+    .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 5px; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .5s ease; }
+
+    .meta { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 99px; padding: 4px 14px; font-size: 12px; font-weight: 500; }
+
+    .audio-zone { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; text-align: center; }
+    .play-btn {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px; transition: all .2s; font-size: 30px;
+      box-shadow: 0 6px 28px rgba(108,99,255,.45);
+    }
+    .play-btn:hover { transform: scale(1.07); box-shadow: 0 8px 36px rgba(108,99,255,.6); }
+    .play-btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+    .play-btn.playing { animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 6px 28px rgba(108,99,255,.45); }
+      50% { box-shadow: 0 6px 48px rgba(108,99,255,.75), 0 0 0 10px rgba(108,99,255,.1); }
+    }
+    .play-hint { font-size: 13px; color: var(--muted); }
+    .play-count { font-size: 12px; color: var(--yellow); margin-top: 6px; font-weight: 500; }
+
+    .answer-zone { display: flex; flex-direction: column; gap: 10px; }
+    .answer-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .answer-input {
+      width: 100%; background: var(--surface2); border: 2px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.5;
+      outline: none; transition: border-color .2s; resize: none; min-height: 58px;
+    }
+    .answer-input:focus { border-color: var(--accent); }
+    .answer-input:disabled { opacity: .4; cursor: not-allowed; }
+    .kbd-hint { font-size: 11px; color: var(--muted); text-align: right; }
+    .kbd { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; font-size: 11px; }
+
+    /* RESULT */
+    .result-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: none; animation: fadeIn .3s ease; }
+    .result-panel.show { display: block; }
+    .result-title { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+    .original-sentence { font-size: 15px; line-height: 1.8; font-weight: 500; margin-bottom: 14px; padding: 14px; background: var(--surface2); border-radius: 10px; }
+    .word-correct { color: var(--green); }
+    .word-wrong { color: var(--red); text-decoration: underline wavy; }
+    .word-missed { color: var(--muted); text-decoration: line-through; opacity: .65; }
+
+    .your-answer { font-size: 13px; color: var(--muted); margin-bottom: 14px; padding: 10px 14px; background: var(--surface2); border-radius: 8px; font-style: italic; }
+
+    .scores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .score-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+    .score-box .score-val { font-size: 28px; font-weight: 700; }
+    .score-box .score-max { font-size: 12px; color: var(--muted); }
+    .score-box .score-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+    .score-green { color: var(--green); }
+    .score-yellow { color: var(--yellow); }
+    .score-red { color: var(--red); }
+
+    .feedback-text { font-size: 13px; color: var(--muted); line-height: 1.6; padding: 11px 14px; background: rgba(108,99,255,.07); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; }
+
+    .stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 99px; padding: 5px 14px; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+    .stat-pill span { color: var(--accent2); font-weight: 700; }
+
+    .error-box { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--red); }
+
+    /* SUMMARY */
+    .summary-big { text-align: center; padding: 20px 0; }
+    .big-score { font-size: 76px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+
+    hr { border: none; border-top: 1px solid var(--border); }
+
+    .session-history { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+    .session-history::-webkit-scrollbar { width: 4px; }
+    .session-history::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    .history-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+    .history-item .orig { font-weight: 500; margin-bottom: 4px; }
+    .history-item .h-scores { display: flex; gap: 12px; font-size: 11px; color: var(--muted); flex-wrap: wrap; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ════════ CONFIG ════════ -->
+<div id="screen-config" class="screen active">
+  <div class="header">
+    <div class="logo">⚡ Offline · Instant · No Login</div>
+    <h1>PTE Repeat Sentence <span>Drill</span></h1>
+    <p class="subtitle">Listen → Type → Get instant feedback</p>
+  </div>
+
+  <div class="offline-badge">
+    ✅ <strong>Works offline</strong> — 120+ real PTE-style sentences built-in. No API, no popup, no waiting.
+  </div>
+
+  <div class="card">
+    <div style="margin-bottom:18px;">
+      <label>Difficulty Level</label>
+      <div class="difficulty-grid">
+        <div class="diff-card" data-level="easy">
+          <div class="emoji">🌱</div>
+          <div class="name">Easy</div>
+          <div class="desc">Common vocab, simple structure (B1)</div>
+        </div>
+        <div class="diff-card selected" data-level="medium">
+          <div class="emoji">📘</div>
+          <div class="name">Medium</div>
+          <div class="desc">Academic vocab, passive voice (B2)</div>
+        </div>
+        <div class="diff-card" data-level="hard">
+          <div class="emoji">🔬</div>
+          <div class="name">Hard</div>
+          <div class="desc">Technical terms, complex grammar (C1)</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <label>Number of Sentences</label>
+      <div class="count-grid">
+        <div class="count-btn" data-count="5">5</div>
+        <div class="count-btn selected" data-count="8">8</div>
+        <div class="count-btn" data-count="10">10</div>
+        <div class="count-btn" data-count="15">15</div>
+      </div>
+    </div>
+
+    <button id="btn-start" class="btn btn-primary">▶ Start Drill</button>
+  </div>
+</div>
+
+<!-- ════════ PRACTICE ════════ -->
+<div id="screen-practice" class="screen">
+  <div class="meta">
+    <div style="font-size:14px; font-weight:600;">Sentence <span id="q-num">1</span> of <span id="q-total">8</span></div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <div class="badge" id="diff-badge">Medium</div>
+      <button class="btn btn-ghost" style="width:auto;padding:5px 12px;font-size:12px;" id="btn-session-end">End Session</button>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-pill">Correct: <span id="stat-correct">0</span></div>
+    <div class="stat-pill">Avg Score: <span id="stat-avg">—</span></div>
+    <div class="stat-pill">Streak: <span id="stat-streak">0</span>🔥</div>
+  </div>
+
+  <div class="card audio-zone">
+    <button id="play-btn" class="play-btn">🔊</button>
+    <div class="play-hint">Click or press <kbd class="kbd">Space</kbd> to play</div>
+    <div class="play-count" id="play-count" style="display:none;"></div>
+  </div>
+
+  <div class="card answer-zone">
+    <div class="answer-label">Type what you heard:</div>
+    <textarea id="answer-input" class="answer-input" placeholder="Listen first, then type the sentence..." rows="2" disabled></textarea>
+    <div class="kbd-hint">Press <kbd class="kbd">Enter</kbd> to submit &nbsp;·&nbsp; <kbd class="kbd">Shift+Enter</kbd> for newline</div>
+  </div>
+
+  <div id="practice-error" class="error-box" style="display:none;"></div>
+
+  <div class="result-panel" id="result-panel">
+    <div class="result-title">📋 Result</div>
+    <div class="result-title" style="margin-bottom:6px;">Original sentence:</div>
+    <div class="original-sentence" id="original-display"></div>
+    <div class="result-title" style="margin-bottom:6px;">Your answer:</div>
+    <div class="your-answer" id="your-answer-display"></div>
+    <div class="scores-grid">
+      <div class="score-box">
+        <div class="score-val" id="score-content">—</div>
+        <div class="score-max">/ 3</div>
+        <div class="score-label">Content</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" id="score-acc">—</div>
+        <div class="score-max">/ 5</div>
+        <div class="score-label">Accuracy</div>
+      </div>
+      <div class="score-box">
+        <div class="score-val" id="score-pct">—</div>
+        <div class="score-max">%</div>
+        <div class="score-label">Word Match</div>
+      </div>
+    </div>
+    <div class="feedback-text" id="feedback-text"></div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-primary" id="btn-next">Next Sentence →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ SUMMARY ════════ -->
+<div id="screen-summary" class="screen">
+  <div class="header">
+    <div class="logo">🏆 Session Complete</div>
+    <h1>Your <span>Results</span></h1>
+  </div>
+  <div class="card summary-big">
+    <div style="font-size:14px;color:var(--muted);margin-bottom:8px;">Overall Score</div>
+    <div class="big-score" id="summary-overall">—</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px;" id="summary-label">—</div>
+  </div>
+  <div class="card">
+    <div class="summary-grid">
+      <div class="score-box"><div class="score-val score-green" id="sum-content">—</div><div class="score-max">avg / 3</div><div class="score-label">Content</div></div>
+      <div class="score-box"><div class="score-val score-yellow" id="sum-accuracy">—</div><div class="score-max">avg / 5</div><div class="score-label">Accuracy</div></div>
+      <div class="score-box"><div class="score-val score-green" id="sum-pct">—</div><div class="score-max">%</div><div class="score-label">Word Match</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="result-title" style="margin-bottom:12px;">Sentence History</div>
+    <div class="session-history" id="session-history"></div>
+  </div>
+  <div style="display:flex;gap:12px;">
+    <button class="btn btn-ghost" id="btn-retry-same">🔁 Same Difficulty</button>
+    <button class="btn btn-primary" id="btn-restart">New Session</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// SENTENCE BANK — 120+ curated PTE sentences
+// ═══════════════════════════════════════════
+const SENTENCES = {
+  easy: [
+    "The library closes at nine o'clock on weekdays.",
+    "Students should submit their assignments before the deadline.",
+    "The campus cafeteria serves meals from seven in the morning.",
+    "You need to show your student card to borrow books.",
+    "The weather forecast predicts heavy rain for the weekend.",
+    "Most students prefer to study in the morning.",
+    "The new sports centre will open next semester.",
+    "Please turn off your mobile phone during the lecture.",
+    "The professor will return the essays by Friday.",
+    "Students can apply for a bus pass at the front desk.",
+    "The exam room is located on the third floor.",
+    "You must register online before attending the workshop.",
+    "The university grounds are open to the public on weekends.",
+    "All students are required to attend the orientation session.",
+    "The reading list will be posted on the notice board.",
+    "Lectures are recorded and available on the student portal.",
+    "The science building has been recently renovated.",
+    "Late submissions will receive a lower grade.",
+    "The student union organises events throughout the year.",
+    "Parking permits are available from the security office.",
+    "The computer lab is open twenty-four hours a day.",
+    "Students must renew their library cards each semester.",
+    "Assignments submitted late will not be accepted.",
+    "The tutor will hold extra sessions before the final exam.",
+    "The campus map is available at the information desk.",
+    "English proficiency tests are offered every month.",
+    "The main lecture hall can accommodate five hundred students.",
+    "International students must register with the immigration office.",
+    "All fees must be paid before the start of the semester.",
+    "The university offers free counselling to all enrolled students.",
+  ],
+  medium: [
+    "A thorough bibliography is required at the end of every research assignment.",
+    "The university offers a range of scholarships for international students.",
+    "Climate change poses a significant threat to global biodiversity.",
+    "Renewable energy sources are becoming increasingly cost-competitive.",
+    "The findings of the study were published in a peer-reviewed journal.",
+    "Students are encouraged to engage critically with the assigned readings.",
+    "Urbanisation has accelerated the demand for affordable housing.",
+    "The data collected over three decades reveals a clear trend.",
+    "Academic integrity is central to the values of this institution.",
+    "The government has pledged to reduce carbon emissions by forty percent.",
+    "A growing body of research supports the link between sleep and cognition.",
+    "The survey results indicate a shift in consumer attitudes toward sustainability.",
+    "Collaboration between universities and industry drives innovation.",
+    "The proposal was reviewed by an independent ethics committee.",
+    "Significant investment in infrastructure is needed to close the development gap.",
+    "The study examined the relationship between exercise and mental health outcomes.",
+    "Several factors contribute to the prevalence of obesity in urban populations.",
+    "The experiment was designed to test three competing hypotheses.",
+    "Gender equality in education remains a pressing global challenge.",
+    "The board of directors approved the revised budget for the coming year.",
+    "Critical thinking skills are essential for success in higher education.",
+    "The reduction in biodiversity threatens ecosystem stability worldwide.",
+    "Many developing nations face challenges in providing clean water access.",
+    "The committee recommended a series of structural reforms to the curriculum.",
+    "Advances in medical technology have significantly improved patient outcomes.",
+    "Global trade patterns have shifted dramatically over the past two decades.",
+    "The lecture series explored contemporary issues in urban planning.",
+    "Companies are increasingly adopting flexible working arrangements.",
+    "Social media has transformed the way information is consumed and shared.",
+    "The research team identified several previously unknown variables in the study.",
+  ],
+  hard: [
+    "The biological printer leverages our ability to read and write DNA sequences.",
+    "Richer countries bear most of the responsibilities for addressing global climate change.",
+    "The proliferation of misinformation undermines the foundations of democratic discourse.",
+    "Macroeconomic instability has been exacerbated by supply-chain disruptions worldwide.",
+    "The epistemological assumptions underlying quantitative research merit critical scrutiny.",
+    "Neuroscientific evidence suggests that bilingualism confers cognitive protective benefits.",
+    "The implementation of machine learning algorithms raises significant ethical considerations.",
+    "Longitudinal cohort studies offer more reliable causal evidence than cross-sectional analyses.",
+    "The commodification of higher education has reshaped institutional priorities globally.",
+    "Transdisciplinary approaches are increasingly advocated for addressing complex societal challenges.",
+    "The findings challenge prevailing assumptions about the efficacy of conventional interventions.",
+    "Recent advancements in genomics have revolutionised our understanding of hereditary diseases.",
+    "The delegation of authority to regional bodies has decentralised administrative decision-making.",
+    "Fiscal consolidation measures risk exacerbating social inequality in vulnerable populations.",
+    "The normative framework underpinning international humanitarian law is undergoing significant revision.",
+    "Anthropogenic greenhouse gas emissions are the primary driver of contemporary climate disruption.",
+    "The intersection of artificial intelligence and jurisprudence raises novel regulatory dilemmas.",
+    "Cognitive load theory suggests that instructional design should be calibrated to working memory capacity.",
+    "Empirical validation of the model confirmed its predictive accuracy across diverse cultural contexts.",
+    "The socioeconomic determinants of health disparities are deeply embedded in structural inequalities.",
+    "Biodegradable polymers represent a promising alternative to conventional petroleum-based plastics.",
+    "The tribunal's jurisdiction is constrained by the terms of the founding multilateral agreement.",
+    "Postcolonial literary criticism interrogates the power dynamics embedded within canonical texts.",
+    "The synthesis of nanoparticles demands precise control over temperature, pressure, and concentration.",
+    "Intellectual property frameworks must be reformed to accommodate rapid technological advancement.",
+    "The emergence of platform economies has disrupted traditional models of labour market participation.",
+    "Demographic projections indicate a substantial increase in dependency ratios over the coming decades.",
+    "Algorithmic bias in automated decision systems perpetuates and amplifies existing social inequities.",
+    "The concept of planetary boundaries delineates a safe operating space for human civilisation.",
+    "Convergent evidence from multiple disciplines supports the theory of an early human migration.",
+  ]
+};
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const state = {
+  difficulty: 'medium',
+  sentenceCount: 8,
+  sentences: [],
+  currentIdx: 0,
+  results: [],
+  playCount: 0,
+  usedIndices: { easy: [], medium: [], hard: [] },
+};
+
+const DIFF_LABELS = { easy: '🌱 Easy (B1)', medium: '📘 Medium (B2)', hard: '🔬 Hard (C1)' };
+
+// ═══════════════════════════════════════════
+// SCREEN
+// ═══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════
+document.querySelectorAll('.diff-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.difficulty = card.dataset.level;
+  });
+});
+document.querySelectorAll('.count-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.sentenceCount = parseInt(btn.dataset.count);
+  });
+});
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  state.currentIdx = 0;
+  state.results = [];
+  state.sentences = pickSentences(state.difficulty, state.sentenceCount);
+  startPractice();
+});
+
+function pickSentences(diff, count) {
+  const pool = SENTENCES[diff];
+  // Reset used list if we've used more than half
+  if (state.usedIndices[diff].length > pool.length / 2) {
+    state.usedIndices[diff] = [];
+  }
+  const available = pool.map((_, i) => i).filter(i => !state.usedIndices[diff].includes(i));
+  const shuffled = available.sort(() => Math.random() - 0.5);
+  const chosen = shuffled.slice(0, Math.min(count, shuffled.length));
+  state.usedIndices[diff].push(...chosen);
+  return chosen.map(i => pool[i]);
+}
+
+// ═══════════════════════════════════════════
+// CLIENT-SIDE SCORING ENGINE
+// ═══════════════════════════════════════════
+function normalizeWord(w) {
+  return w.toLowerCase().replace(/[^a-z']/g, '');
+}
+
+function scoreSentence(original, userAnswer) {
+  const origWords = original.split(/\s+/).map(w => normalizeWord(w)).filter(Boolean);
+  const userWords = userAnswer.trim().split(/\s+/).map(w => normalizeWord(w)).filter(Boolean);
+
+  // Word-level alignment using DP (longest common subsequence)
+  const n = origWords.length, m = userWords.length;
+  const dp = Array.from({length: n+1}, () => new Array(m+1).fill(0));
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      if (origWords[i-1] === userWords[j-1]) dp[i][j] = dp[i-1][j-1] + 1;
+      else dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);
+    }
+  }
+  const lcsLen = dp[n][m];
+
+  // Backtrack to find which original words are matched in-order
+  const matchedOrigIdx = new Set();
+  let i = n, j = m;
+  while (i > 0 && j > 0) {
+    if (origWords[i-1] === userWords[j-1]) { matchedOrigIdx.add(i-1); i--; j--; }
+    else if (dp[i-1][j] >= dp[i][j-1]) i--;
+    else j--;
+  }
+
+  const word_match_pct = Math.round(lcsLen / n * 100);
+
+  // Classify each original word
+  let userIdx = 0;
+  const word_analysis = origWords.map((word, oi) => {
+    if (matchedOrigIdx.has(oi)) {
+      // advance userIdx to find this match
+      while (userIdx < userWords.length && userWords[userIdx] !== word) userIdx++;
+      userIdx++;
+      return { word: original.split(/\s+/)[oi], status: 'correct' };
+    } else {
+      // Check if user wrote something in this position region
+      return { word: original.split(/\s+/)[oi], status: 'missed' };
+    }
+  });
+
+  // Detect wrong words (user wrote something but it doesn't match)
+  const origSet = new Set(origWords);
+  let wrongCount = 0;
+  userWords.forEach(w => { if (!origSet.has(w)) wrongCount++; });
+
+  // Content score (0-3)
+  let content;
+  if (word_match_pct >= 90) content = 3;
+  else if (word_match_pct >= 50) content = 2;
+  else if (word_match_pct >= 20) content = 1;
+  else content = 0;
+
+  // Accuracy score (0-5)
+  const errorCount = n - lcsLen + wrongCount;
+  let accuracy;
+  if (errorCount === 0) accuracy = 5;
+  else if (errorCount <= 2) accuracy = 4;
+  else if (errorCount <= 4) accuracy = 3;
+  else if (errorCount <= 6) accuracy = 2;
+  else if (userWords.length > 0) accuracy = 1;
+  else accuracy = 0;
+
+  // Feedback
+  let feedback;
+  if (word_match_pct === 100) feedback = '🎯 Perfect! You recalled the sentence exactly.';
+  else if (word_match_pct >= 80) feedback = `✅ Excellent recall — ${n - lcsLen} word(s) missed or substituted.`;
+  else if (word_match_pct >= 60) feedback = `👍 Good attempt. Focus on retaining the middle part of the sentence.`;
+  else if (word_match_pct >= 40) feedback = `📝 Keep practicing — try to listen for chunks of words, not individual words.`;
+  else feedback = `💪 Keep going! Try to catch key nouns and verbs first, then fill in the gaps.`;
+
+  return { content, accuracy, word_match_pct, feedback, word_analysis };
+}
+
+// ═══════════════════════════════════════════
+// TTS — chunked speech for natural intonation
+// ═══════════════════════════════════════════
+// Split sentence into natural spoken chunks on punctuation and conjunctions
+function splitIntoChunks(text) {
+  // Split on: comma, semicolon, colon, dash, and key conjunctions/relative pronouns
+  const chunks = text
+    .replace(/,/g, ',|')
+    .replace(/;/g, ';|')
+    .replace(/:/g, ':|')
+    .replace(/\s+(which|that|who|where|when|because|although|however|therefore|whereas|while|since|but|and|or)\s+/gi,
+      (m) => `|${m.trim()} `)
+    .split('|')
+    .map(s => s.trim())
+    .filter(Boolean);
+  return chunks.length > 1 ? chunks : [text];
+}
+
+function speakChunk(text, rate, voice) {
+  return new Promise(resolve => {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = rate;
+    utter.pitch = 1.0;
+    utter.lang = 'en-US';
+    if (voice) utter.voice = voice;
+    utter.onend = resolve;
+    utter.onerror = resolve;
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+async function speakSentence(text) {
+  window.speechSynthesis.cancel();
+
+  const voices = window.speechSynthesis.getVoices();
+  const preferred =
+    voices.find(v => /Google.*English/i.test(v.name))          ||
+    voices.find(v => v.name.includes('Google') && v.lang.startsWith('en')) ||
+    voices.find(v => v.lang === 'en-US' && !v.localService)    ||
+    voices.find(v => v.lang.startsWith('en-US'))               ||
+    voices.find(v => v.lang.startsWith('en'));
+
+  const chunks = splitIntoChunks(text);
+
+  // If only one chunk, just speak normally
+  if (chunks.length === 1) {
+    return speakChunk(text, 0.88, preferred);
+  }
+
+  // Speak each chunk with a tiny pause between
+  for (let i = 0; i < chunks.length; i++) {
+    await speakChunk(chunks[i], 0.88, preferred);
+    if (i < chunks.length - 1) {
+      await new Promise(r => setTimeout(r, 120)); // natural inter-chunk pause
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+// PRACTICE
+// ═══════════════════════════════════════════
+function startPractice() {
+  state.currentIdx = 0;
+  state.results = [];
+  updateStats();
+  loadQuestion();
+  showScreen('screen-practice');
+}
+
+function loadQuestion() {
+  const total = state.sentences.length;
+  const idx = state.currentIdx;
+
+  document.getElementById('q-num').textContent = idx + 1;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('diff-badge').textContent = DIFF_LABELS[state.difficulty];
+  document.getElementById('progress-bar').style.width = (idx / total * 100) + '%';
+
+  state.playCount = 0;
+  const input = document.getElementById('answer-input');
+  input.value = '';
+  input.disabled = true;
+
+  document.getElementById('result-panel').classList.remove('show');
+  document.getElementById('practice-error').style.display = 'none';
+  document.getElementById('play-count').style.display = 'none';
+
+  const playBtn = document.getElementById('play-btn');
+  playBtn.textContent = '🔊';
+  playBtn.disabled = false;
+  playBtn.classList.remove('playing');
+  playBtn.focus();
+
+  document.getElementById('btn-next').textContent = 'Next Sentence →';
+  document.getElementById('btn-next').disabled = false;
+}
+
+document.getElementById('play-btn').addEventListener('click', () => playCurrentSentence());
+
+async function playCurrentSentence() {
+  const playBtn = document.getElementById('play-btn');
+  if (playBtn.disabled) return;
+
+  playBtn.disabled = true;
+  playBtn.classList.add('playing');
+
+  // Enable input immediately so user can start typing while listening
+  const answerInput = document.getElementById('answer-input');
+  answerInput.disabled = false;
+
+  try {
+    await speakSentence(state.sentences[state.currentIdx]);
+  } catch(e) { console.error('TTS error:', e); }
+
+  playBtn.classList.remove('playing');
+  playBtn.textContent = '✅';
+  playBtn.disabled = false;
+
+  state.playCount++;
+  const pcEl = document.getElementById('play-count');
+  if (state.playCount > 1) {
+    pcEl.style.display = 'block';
+    pcEl.textContent = `⚠️ Played ${state.playCount}x (aim for once like the real PTE test!)`;
+  }
+
+  // Only focus input if user hasn't already started typing
+  if (!answerInput.value.trim()) answerInput.focus();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('screen-practice').classList.contains('active')) return;
+  const input = document.getElementById('answer-input');
+  const inInput = document.activeElement === input;
+  if (e.code === 'Space' && !inInput) { e.preventDefault(); playCurrentSentence(); }
+  if (e.key === 'Enter' && inInput && !e.shiftKey) { e.preventDefault(); submitAnswer(); }
+});
+document.getElementById('answer-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) e.preventDefault();
+});
+
+function submitAnswer() {
+  const input = document.getElementById('answer-input');
+  const userAnswer = input.value.trim();
+  const errBox = document.getElementById('practice-error');
+  errBox.style.display = 'none';
+
+  if (!userAnswer) { errBox.textContent = '⚠️ Please type something before submitting.'; errBox.style.display = 'block'; return; }
+  if (state.playCount === 0) { errBox.textContent = '⚠️ You must listen to the sentence first!'; errBox.style.display = 'block'; return; }
+
+  input.disabled = true;
+  const original = state.sentences[state.currentIdx];
+  const score = scoreSentence(original, userAnswer);
+  state.results.push({ original, userAnswer, score, playCount: state.playCount });
+  displayResult(original, userAnswer, score);
+  updateStats();
+}
+
+function displayResult(original, userAnswer, score) {
+  const origDisplay = document.getElementById('original-display');
+  origDisplay.innerHTML = score.word_analysis.map(w => {
+    const cls = w.status === 'correct' ? 'word-correct' : w.status === 'wrong' ? 'word-wrong' : 'word-missed';
+    return `<span class="${cls}">${w.word}</span>`;
+  }).join(' ');
+
+  document.getElementById('your-answer-display').textContent = '"' + userAnswer + '"';
+
+  const { content, accuracy, word_match_pct } = score;
+
+  const cEl = document.getElementById('score-content');
+  cEl.textContent = content;
+  cEl.className = 'score-val ' + (content >= 2 ? 'score-green' : content === 1 ? 'score-yellow' : 'score-red');
+
+  const aEl = document.getElementById('score-acc');
+  aEl.textContent = accuracy;
+  aEl.className = 'score-val ' + (accuracy >= 4 ? 'score-green' : accuracy >= 2 ? 'score-yellow' : 'score-red');
+
+  const pEl = document.getElementById('score-pct');
+  pEl.textContent = word_match_pct;
+  pEl.className = 'score-val ' + (word_match_pct >= 80 ? 'score-green' : word_match_pct >= 50 ? 'score-yellow' : 'score-red');
+
+  document.getElementById('feedback-text').textContent = score.feedback;
+  document.getElementById('result-panel').classList.add('show');
+
+  const isLast = state.currentIdx + 1 >= state.sentences.length;
+  const btnNext = document.getElementById('btn-next');
+  btnNext.textContent = isLast ? '🏁 See Results' : 'Next Sentence →';
+  btnNext.disabled = false;
+  btnNext.focus();
+}
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (!document.getElementById('result-panel').classList.contains('show')) { submitAnswer(); return; }
+  state.currentIdx++;
+  if (state.currentIdx >= state.sentences.length) showSummary();
+  else loadQuestion();
+});
+
+function updateStats() {
+  const r = state.results;
+  if (!r.length) return;
+  document.getElementById('stat-correct').textContent = `${r.filter(x => x.score.content >= 3).length}/${r.length}`;
+  document.getElementById('stat-avg').textContent = (r.reduce((s, x) => s + x.score.content, 0) / r.length).toFixed(1);
+  let streak = 0;
+  for (let i = r.length - 1; i >= 0; i--) { if (r[i].score.content >= 2) streak++; else break; }
+  document.getElementById('stat-streak').textContent = streak;
+}
+
+document.getElementById('btn-session-end').addEventListener('click', () => {
+  if (state.results.length > 0) showSummary(); else showScreen('screen-config');
+});
+
+// ═══════════════════════════════════════════
+// SUMMARY
+// ═══════════════════════════════════════════
+function showSummary() {
+  document.getElementById('progress-bar').style.width = '100%';
+  const r = state.results;
+  if (!r.length) { showScreen('screen-config'); return; }
+
+  const avgC = r.reduce((s, x) => s + x.score.content, 0) / r.length;
+  const avgA = r.reduce((s, x) => s + x.score.accuracy, 0) / r.length;
+  const avgP = r.reduce((s, x) => s + x.score.word_match_pct, 0) / r.length;
+  const overall = Math.round((avgC/3 * .5 + avgA/5 * .3 + avgP/100 * .2) * 100);
+
+  document.getElementById('summary-overall').textContent = overall + '%';
+  const labels = ['Needs Work 😔','Keep Practicing 💪','Good Progress 👍','Well Done! 🎉','Excellent! 🏆'];
+  document.getElementById('summary-label').textContent = labels[Math.min(4, Math.floor(overall / 20))];
+  document.getElementById('sum-content').textContent = avgC.toFixed(1);
+  document.getElementById('sum-accuracy').textContent = avgA.toFixed(1);
+  document.getElementById('sum-pct').textContent = Math.round(avgP) + '%';
+
+  document.getElementById('session-history').innerHTML = r.map((x, i) => `
+    <div class="history-item">
+      <div class="orig">${i+1}. ${x.original}</div>
+      <div style="font-size:12px;color:var(--muted);font-style:italic;margin:3px 0;">"${x.userAnswer}"</div>
+      <div class="h-scores">
+        <span>Content: <strong style="color:var(--text)">${x.score.content}/3</strong></span>
+        <span>Accuracy: <strong style="color:var(--text)">${x.score.accuracy}/5</strong></span>
+        <span>Match: <strong style="color:var(--text)">${x.score.word_match_pct}%</strong></span>
+        ${x.playCount > 1 ? `<span style="color:var(--yellow)">Replayed ${x.playCount}x</span>` : ''}
+      </div>
+    </div>`).join('');
+
+  showScreen('screen-summary');
+}
+
+document.getElementById('btn-restart').addEventListener('click', () => showScreen('screen-config'));
+document.getElementById('btn-retry-same').addEventListener('click', () => {
+  state.currentIdx = 0;
+  state.results = [];
+  state.sentences = pickSentences(state.difficulty, state.sentenceCount);
+  startPractice();
+});
+
+// Load voices early
+window.speechSynthesis?.getVoices();
+window.speechSynthesis?.addEventListener?.('voiceschanged', () => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2rem;
+  background: var(--surface);
+  border-radius: 18px;
+  border: 1px solid rgba(108, 99, 255, 0.15);
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 2rem;
+  border-radius: 50px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+  transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 20px rgba(108, 99, 255, 0.35);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(108, 99, 255, 0.45);
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.btn.done {
+  background: var(--surface);
+  color: var(--accent2);
+  border: 2px solid var(--accent2);
+  box-shadow: none;
+}
+
+.btn.done:hover {
+  background: rgba(108, 99, 255, 0.1);
+}
+
+.icon {
+  font-size: 1.2rem;
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+}
+
+.bar {
+  display: block;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  animation: wave 0.7s ease-in-out infinite alternate;
+  height: 10px;
+}
+
+@keyframes wave {
+  0% { height: 6px; opacity: 0.5; }
+  100% { height: 28px; opacity: 1; }
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}

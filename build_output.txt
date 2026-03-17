@@ -1,0 +1,30 @@
+﻿  Γû▓ Next.js 14.2.35
+
+   Creating an optimized production build ...
+ Γ£ô Compiled successfully
+   Linting and checking validity of types ...
+npx :  Γ¿» ESLint: 
+Invalid Options: - 
+Unknown options: 
+useEslintrc, 
+extensions - 
+'extensions' has been 
+removed.
+At line:1 char:33
++ $env:NEXT_TELEMETRY_D
+ISABLED=1; npx next 
+build 2>&1 | Out-File 
+-FileP ...
++                      
+           
+~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: ( Γ¿» ESLint:    
+ In...s been remove    
+d.:String) [], Rem    
+oteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
